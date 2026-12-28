@@ -1,138 +1,141 @@
-# Amiga Demo Template
+# Fenzie-Demodisk-2026
 
-A reusable restoration workspace for Amiga demos by Mr Magoo / Fenzie
-(The Young Ones, later DefJam). Based on the working development setups of
-The Mighty Copperlist and Vortex 42 Party Demo 2.
+**The Amiga years, 1987–1988 — restored and collected in 2026 by Fenzie.**
 
-This private template contains no historical demo binaries, graphics, music,
-Kickstart images or emulator binaries. Replace this README with the production
-README using the outline in [RESTORATION.md](RESTORATION.md).
+A bootable Amiga hardfile containing the 13 restored productions in
+chronological order. Each has a Refined version; productions with a local
+`feature/directors-cut` branch also have a Director's Cut selection. The
+original demo repositories, their assets, and their historical binaries
+remain the source of truth.
 
-## Start a project
+## Run
 
-1. On GitHub, use **Use this template → Create a new repository**. Choose a
-   production-specific name, e.g. `TYO-Arvika-Demo1`. Keep it private until
-   ready for publication.
-2. Clone the new repository and open its root in VS Code.
-3. Place exactly one unchanged original in `original/`.
-4. Run **Amiga: Initialize Demo** from **Tasks: Run Task**. The task creates
-   `demo.json` with the original's project-relative path and SHA-256.
-5. Run **Amiga: Analyze Original** and open `analysis/generated/report.json`.
-   Follow [RESTORATION.md](RESTORATION.md) before editing `src/main.s`.
+In VS Code, choose **Copperline / Demodisk / A500 / KS1.3**. The pre-launch
+task rebuilds the entire collection, then boots the HDF. Choose
+**Existing HDF** to skip the build and boot the existing image.
 
-Neither task asks you to rename the original or edit VS Code settings. The
-existing build and legacy emulator presets still use their `amiga.*` settings.
+The initial supported configuration is a PAL A500, Kickstart 1.3 and
+512 KiB Chip + 512 KiB slow RAM. The Copperline profile uses Full overscan
+so Megademo Director’s Cut can display its 352-pixel Part 2 lettering.
+All 18 initially included variants have been launched from
+the image with this configuration. The menu closes its console while a
+demo is running to free memory and prevent keyboard input from leaking
+back into the menu. The two large collections also started with only
+512 KiB Chip after this change; the full 512 KiB-only matrix is not yet
+verified.
 
-## Debug the original
+The AmigaDOS menu accepts a number followed by Return. For example, `02`
+starts Refined Test The Sprite, and `02D` starts Director's Cut. An asterisk
+marks all Director's Cut choices. Use each production's usual exit controls
+to return to the menu. Q exits to DOS.
 
-Choose **Copperline: Debug Original** in VS Code. Its preparation task checks
-the original from `demo.json` and stages a copy at `build/run/original/demo`.
-Copperline can write to the directory it launches from, so it only sees the
-staging directory, never `original/`. If preparation fails, do not choose
-**Debug Anyway**. The existing Kickstart 1.2/ADF configuration remains separate.
+## Build
 
-This new configuration starts a HUNK executable with the A500/Kickstart 1.3
-profile and pauses at its entry. An unpacked `payload.raw` is a memory image,
-not a runnable DOS program. For Test The Sprite, set an instruction breakpoint
-at `$4D000` after entry and continue to investigate the unpacker handoff.
-
-## Layout
+The collection repository sits alongside the demo repositories:
 
 ```text
-.vscode/        Shared tasks, launch configurations and project settings
-original/       Unmodified historical executable
-analysis/       Disassembly, archival reconstruction and research notes
-assets/         Binary assets consumed by the assembler
-  preview/      PNG, WAV and optional video previews
-src/            Maintained restored assembly
-  main.s        Entry point (initially a smoke test)
-tools/          Verification and production-specific restoration scripts
-build/          Generated locally; ignored by Git
-RESTORATION.md   Restoration workflow and production README outline
+projects/
+  Fenzie-Demodisk-2026/
+  TYO-MightyCopperlist/
+  Outrunners-TestTheSprite/
+  ...
 ```
 
-Empty directories are retained with `.gitkeep`; remove those placeholders when
-adding real files if desired. Keep required `.bin` assets tracked in Git.
-
-## Development environment
-
-Install vasm (`vasmm68k_mot`) and vlink on PATH. For macOS, if your tools are
-installed in `~/Developer/amiga/tools/bin`, add this to `~/.zprofile` and restart
-VS Code:
+With Python 3, vasm, vlink, xdftool and xdms installed, run:
 
 ```sh
-export PATH="$HOME/Developer/amiga/tools/bin:$PATH"
+python3 tools/build-demodisk.py
 ```
 
-Use VS Code user settings (not repository settings) for machine-specific paths.
-Adjust this example to your own installation. All paths except `amiga.baseDir`
-are relative to that directory.
+Or choose **Fenzie: Build Demodisk** (the default VS Code build task).
 
-```jsonc
-{
-    "amiga.baseDir": "/Users/yourname/Developer/amiga",
-    "amiga.copperlineBin": "emulators/Copperline.app/Contents/MacOS/copperline",
-    "amiga.copperlineCtl": "emulators/Copperline.app/Contents/MacOS/copperline-ctl",
-    "amiga.fsUaeBin": "emulators/FS-UAE.app/Contents/MacOS/fs-uae",
-    "amiga.bootstrapRom": "firmwares/amiga-boot-a1000.rom",
-    "amiga.kickstart1.2": "firmwares/kick33180.A500",
-    "amiga.kickstart1.3": "firmwares/kick34005.A500",
-    "amiga.kickstartDisk1.2": "firmwares/kickdisks/kickstart-1.2.adf"
-}
-```
+The build:
 
-Install the recommended Amiga Assembly extension (`prb28.amiga-assembly`) for
-the debug configuration. Use legally obtained firmware images stored outside
-this repository.
+1. Reads the explicit, chronologically ordered `demos.json` catalog.
+2. Exports each local repository's `main` and, if present,
+   `feature/directors-cut` to an isolated temporary build directory. It uses
+   the current working tree when the chosen branch is checked out, including
+   pending source edits; otherwise it reads the local Git commit. It never
+   switches a sibling project’s branch or writes to its build folder.
+3. Runs each demo's own resource-preparation script where needed and then
+   assembles and links its own entry point with vasm/vlink. Linking uses
+   `-Z` to retain initialized trailing zero bytes: Kickstart 1.x hardfile
+   LoadSeg may otherwise leave stale memory in the last rows of bitplanes.
+4. Copies each HUNK executable and its adjacent runtime data packs to its
+   own directory. No files conflict between versions.
+5. Generates the selection table and builds the small collection launcher.
+6. Builds and readback-verifies a fresh 16 MiB OFS partition HDF from scratch.
+   Publishing occurs only after success, not by modifying an older image.
 
-## Build and run
+Use `--committed-only` to exclude pending working-tree edits. The build
+never fetches or pushes repositories. `--projects PATH` overrides the
+sibling-repository directory. All variant refs, commits, working-tree flags
+and SHA-256 checksums of the actual outputs are recorded in the image's
+`Manifest.json`.
 
-Press **Cmd+Shift+B** to build. Alternatively, from the repository root:
+## Edit the menu
+
+The editable ASCII layout is `assets/menu.txt`. Its `{{DEMOS}}` placeholder
+is replaced by the dates and titles from the catalog, with stars for
+Director's Cut versions. The final ASCII file is `Menu.txt` at the HDF root
+and in the ordinary build folder; the launcher reads it each time the menu
+is displayed. Native console colours are expressed using the template's
+readable tags: `[white]`, `[orange]`, `[blue]`, `[black]`, `[black-bg]`,
+`[blue-bg]`, `[reset]`, and `[clear]`. The builder translates them into
+AmigaDOS console control codes. The logo occupies six text rows without
+a separator line. The six RGB12 colours in `assets/logo-colors.txt` are
+taken from The Mighty Copperlist's palette; the build writes them to
+`Logo.rgb`. A temporary graphics.library user Copper list gives each
+Topaz 8 console row its own colour (using the orange pen so the white
+window border is unchanged). The original palette is restored below the
+logo, and the Copper list is detached and freed before running any demo
+or quitting. Missing or invalid colour data falls back to native ANSI text.
+
+To change only the logo, decoration or instructions:
 
 ```sh
-mkdir -p build
-vasmm68k_mot -m68000 -Fhunk -linedebug -no-opt -o build/GROUP-Demo-2026.o src/main.s
-vlink -bamigahunk -Bstatic -kick1 -o build/GROUP-Demo-2026 build/GROUP-Demo-2026.o
+python3 tools/build-demodisk.py --menu-only
 ```
 
-Replace the sample name with the configured refined filename. The smoke test
-returns immediately to AmigaDOS and deliberately displays nothing.
+Or choose **Fenzie: Refresh ASCII Menu** in VS Code. This refreshes only
+the separate text and logo palette files in the existing collection; no demos or launcher
+are recompiled. Adjust the dates, titles or order in `demos.json` and do
+a full build to change the numbered selections themselves.
 
-### Tasks
+## Output
 
-| Task | Purpose |
-|---|---|
-| Amiga: Prepare | Create build directory |
-| Amiga: Assemble | Assemble main.s |
-| Amiga: Build | Assemble and link refined executable (default) |
-| Amiga: Clean | Remove refined executable and object file; does not remove ADFs |
-| Amiga: ADF Original | Create bootable ADF from original using copperline-ctl |
-| Amiga: ADF Refined | Build and create bootable ADF |
+```text
+build/
+  Fenzie-Demodisk-2026.hdf    bootable OFS partition hardfile
+  disk/
+    Menu                   68000 AmigaDOS launcher
+    Menu.txt               plain ASCII menu
+    Logo.rgb               six editable RGB12 colour values (binary)
+    Manifest.json          exact build provenance
+    S/Startup-Sequence    starts Menu
+    Demos/01/Refined/Demo
+    Demos/02/Refined/Demo
+    Demos/02/Directors/Demo
+    ...
+```
 
-### Launch configurations
+The launcher uses DOS Lock/CurrentDir, LoadSeg and UnLoadSeg to start
+one of the restored demos in its own directory, then unload it when it
+returns. Its console is closed before loading the demo and opened fresh
+on return, so music-disk function keys do not affect the next selection. No commercial Workbench files or ROMs are included. The
+Copperline configuration mounts the bare partition hardfile through
+its virtual hard-drive controller; other emulators can mount it as an
+OFS hardfile with 16 surfaces and 32 sectors per track, 512-byte sectors.
 
-| Emulator | Version | Machine | Method |
-|---|---|---|---|
-| FS-UAE | Original | A1000 KS1.2 | Executable as virtual floppy |
-| FS-UAE | Refined | A1000 KS1.2 | Executable as virtual floppy |
-| FS-UAE | Refined | A500 KS1.3 | Executable as virtual floppy |
-| Copperline | Original | A1000 KS1.2 | Bootable ADF |
-| Copperline | Refined | A1000 KS1.2 | Bootable ADF |
-| Copperline | Refined | A500 KS1.3 | Direct --run |
-| Copperline | Refined | A500 KS1.3 | Bootable ADF |
-| Copperline | Refined | A500 KS1.3 | Amiga Assembly debugger |
+The displayed dates are the working chronology, not claims about exact
+development days. Approximate months and seasons remain approximate;
+the two same-day party demos are ordered by title/number.
 
-For A1000 Copperline launches, boot Kickstart from its disk and switch to the
-demo ADF when needed. The original configurations need an actual original file.
-Use ADF boot as a compatibility baseline; direct launch may leave different
-hardware state. See [Copperline issue #1155](https://github.com/CopperlineHQ/Copperline/issues/1155).
+## Tests
 
-The tasks, launch and extension configurations are copied unchanged from both
-existing restoration projects. Test compatibility per production; old demos
-may depend on particular machines, Kickstart versions or memory layouts.
+```sh
+python3 -B -m unittest discover -s tests -q
+```
 
-## Publication
-
-Keep generated build outputs, ROMs and machine-local configuration out of Git.
-Review rights to third-party music, graphics and code before making a repository
-public. No blanket licence is included: choose appropriate terms per production.
+Original graphics, music, and historic material remain credited to
+their respective creators. No new licence is asserted for those assets.

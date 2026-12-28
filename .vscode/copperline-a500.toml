@@ -1,0 +1,19 @@
+[machine]
+profile = "A500"
+
+[chipset]
+video = "PAL"
+
+[memory]
+chip = "512K"
+slow = "512K"
+
+[copperhf]
+unit0 = "build/Fenzie-Demodisk-2026.hdf"
+
+[floppy]
+speed = 0
+
+[display]
+# Megademo Director's Cut uses all 352 low-res pixels in part 2.
+overscan = "full"

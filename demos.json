@@ -1,0 +1,82 @@
+{
+  "title": "Fenzie-Demodisk-2026",
+  "demos": [
+    {
+      "repo": "TYO-MightyCopperlist",
+      "date": "21 Sep 1987",
+      "title": "TYO - The Mighty Copperlist"
+    },
+    {
+      "repo": "Outrunners-TestTheSprite",
+      "date": "26 Dec 1987",
+      "title": "Test The Sprite"
+    },
+    {
+      "repo": "TYO-CrStarWays",
+      "date": "28 Feb 1988",
+      "title": "TYO - Star Ways"
+    },
+    {
+      "repo": "TYO-CrJoeBlade",
+      "date": "05 Mar 1988",
+      "title": "TYO - Joe Blade Intro"
+    },
+    {
+      "repo": "TYO-MusicMix1",
+      "date": "By Mar 1988",
+      "title": "TYO - Music Mix I",
+      "prepare": "tools/analyze-musicmix.py",
+      "resources": [
+        "musicmix.dat"
+      ]
+    },
+    {
+      "repo": "TYO-TrVampiresEmpire",
+      "date": "19 Mar 1988",
+      "title": "TYO - Vampire's Empire"
+    },
+    {
+      "repo": "TYO-Reaktionstest",
+      "date": "Spring 1988",
+      "title": "TYO - Reaktionstest"
+    },
+    {
+      "repo": "Defjam-WhittakerMusicMix",
+      "date": "14 May 1988",
+      "title": "TYO/Defjam - Whittaker Music-Mix",
+      "prepare": "tools/analyze-whittaker.py",
+      "resources": [
+        "whittaker.dat"
+      ]
+    },
+    {
+      "repo": "TYO-Arvika-Demo1",
+      "date": "15 May 1988",
+      "title": "TYO - Arvika Demo 1"
+    },
+    {
+      "repo": "TYO-Arvika-Demo2",
+      "date": "15 May 1988",
+      "title": "TYO - Arvika Demo 2"
+    },
+    {
+      "repo": "Defjam-Intro",
+      "date": "By Jul 1988",
+      "title": "Defjam - Intro"
+    },
+    {
+      "repo": "Defjam-RSI-MegademoIntro",
+      "date": "By Nov 1988",
+      "title": "Defjam/RSI - Megademo Intro"
+    },
+    {
+      "repo": "Defjam-RSI-Megademo",
+      "date": "By Nov 1988",
+      "title": "Defjam/RSI - Megademo",
+      "prepare": "tools/analyze-megademo.py",
+      "resources": [
+        "megademo.dat"
+      ]
+    }
+  ]
+}

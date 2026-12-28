@@ -1,0 +1,13 @@
+[black-bg][clear][orange]       ______  ______  _   __  ______  ____  ______
+      / ____/ / ____/ / | / / /___  / /_ _/ / ____/
+     / /_    / /_    /  |/ / ____/ /  / /  / /_
+    / __/   / __/   / /|  / / ____/  / /  / __/
+   / /     / /___  / / | / / /___  _/ /  / /___
+  /_/     /_____/ /_/  |/ /_____/ /___/ /_____/
+[white]                
+[white]                 D E M O D I S K   2 0 2 6
+[white]                 THE AMIGA YEARS 1987-1988
+{{DEMOS}}
+[orange]      *[white] Director's Cut: add D (e.g. 02D). Q quits.
+[white]                
+[orange]   Select:[white]

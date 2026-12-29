@@ -2,14 +2,14 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Copperline / Demodisk / A500 / KS1.3",
+      "name": "CL HDF Build",
       "type": "node-terminal",
       "request": "launch",
       "command": "cd \"${workspaceFolder}\" && exec \"${config:amiga.baseDir}/${config:amiga.copperlineBin}\" --factory --config .vscode/copperline-a500.toml --model A500 --chip 512K --slow 512K --video PAL \"${config:amiga.baseDir}/${config:amiga.kickstart1.3}\"",
       "preLaunchTask": "Fenzie: Build Demodisk"
     },
     {
-      "name": "Copperline / Demodisk / A500 / Existing HDF",
+      "name": "CL HDF Existing",
       "type": "node-terminal",
       "request": "launch",
       "command": "cd \"${workspaceFolder}\" && exec \"${config:amiga.baseDir}/${config:amiga.copperlineBin}\" --factory --config .vscode/copperline-a500.toml --model A500 --chip 512K --slow 512K --video PAL \"${config:amiga.baseDir}/${config:amiga.kickstart1.3}\""

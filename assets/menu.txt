@@ -8,6 +8,6 @@
 [white]                 D E M O D I S K   2 0 2 6
 [white]                 THE AMIGA YEARS 1987-1988
 {{DEMOS}}
-[orange]      *[white] Director's Cut: add D (e.g. 02D). Q quits.
+[orange]      *[white] Director's Cut: add D (02D). R Readme. Q Quit.
 [white]                
 [orange]   Select:[white]

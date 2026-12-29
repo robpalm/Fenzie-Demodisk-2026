@@ -45,6 +45,16 @@ class DemodiskTests(unittest.TestCase):
         self.assertIn("dc.l Path02D", data)
         self.assertNotIn("Path01D:", data)
 
+    def test_disk_readme_is_editable_and_fits_one_console_page(self):
+        text = m.readme_text().decode("ascii")
+        self.assertTrue(text.startswith("\x1b[42m\x0c"))
+        plain = re.sub(r"\x1b\[[0-9;]*m", "", text).replace("\x0c", "")
+        rows = plain.splitlines()
+        self.assertLessEqual(len(rows), 24)  # 26 console rows, including prompt and spacer
+        self.assertTrue(all(len(row) <= 60 for row in rows))
+        self.assertTrue(plain.strip())  # the prose itself is intentionally editable
+        self.assertIn("R Readme.", (ROOT/"assets/menu.txt").read_text())
+
     def test_six_logo_colors_and_rows(self):
         palette=struct.unpack(">6H", m.logo_palette())
         self.assertEqual(len(set(palette)), 6)

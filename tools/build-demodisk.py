@@ -118,6 +118,14 @@ def menu_text(entries):
     if template.count("{{DEMOS}}") != 1:
         raise RuntimeError("The menu template needs exactly one {{DEMOS}} placeholder")
     text = template.replace("{{DEMOS}}", "\n".join(rows)).rstrip("\n")+" "
+    return console_text(text)
+
+
+def readme_text():
+    return console_text((ROOT/"assets/readme.txt").read_text())
+
+
+def console_text(text):
     # Native Amiga console SGR codes; use human-editable tags in the source.
     colors = {"[white]": "\x1b[31m", "[orange]": "\x1b[33m",
               "[blue]": "\x1b[30m", "[black]": "\x1b[32m",
@@ -197,6 +205,7 @@ def build(args):
                     work, disk, idx, vasm, vlink, env, args.committed_only)
             catalog.append(e)
         (disk/"Menu.txt").write_bytes(menu_text(catalog))
+        (disk/"Readme.txt").write_bytes(readme_text())
         (disk/"Logo.rgb").write_bytes(logo_palette())
         (disk/"S").mkdir()
         (disk/"S/Startup-Sequence").write_bytes(b"SYS:Menu\n")
@@ -241,7 +250,7 @@ def refresh_menu():
     xdftool = find_tool("xdftool")
     with tempfile.TemporaryDirectory(prefix="menu-", dir=out) as td:
         tmp = Path(td)
-        files = {"Menu.txt": content, "Logo.rgb": logo_palette()}
+        files = {"Menu.txt": content, "Readme.txt": readme_text(), "Logo.rgb": logo_palette()}
         new_hdf = tmp/hdf.name
         shutil.copy2(hdf, new_hdf)
         for name,value in files.items():
@@ -266,7 +275,7 @@ def main():
     parser.add_argument("--projects", type=Path, default=ROOT.parent)
     parser.add_argument("--committed-only", action="store_true",
                         help="ignore local uncommitted changes, even on active branches")
-    parser.add_argument("--menu-only", action="store_true", help="refresh Menu.txt in the existing disk and HDF; do not build any demo")
+    parser.add_argument("--menu-only", action="store_true", help="refresh menu, readme and palette in the existing disk and HDF; do not build any demo")
     args = parser.parse_args()
     args.projects = args.projects.resolve()
     try:

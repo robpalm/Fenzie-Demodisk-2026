@@ -34,27 +34,9 @@ DrawMenu:
         ; The decoration, date list and instructions are read anew from an
         ; editable plain-ASCII file, independent of the launcher binary.
         lea     MenuFile(pc),a0
-        move.l  a0,d1
-        move.l  #1005,d2
-        jsr     DOSOpen(a6)
+        bsr.w   DisplayTextFile
         tst.l   d0
-        beq.s   .noMenu
-        move.l  d0,d7
-.readMenu:
-        move.l  d7,d1
-        lea     MenuBuffer,a0
-        move.l  a0,d2
-        move.l  #512,d3
-        jsr     DOSRead(a6)
-        tst.l   d0
-        ble.s   .closeMenu
-        move.l  d0,d3
-        lea     MenuBuffer,a0
-        bsr.w   Print
-        bra.s   .readMenu
-.closeMenu:
-        move.l  d7,d1
-        jsr     DOSClose(a6)
+        bmi.s   .noMenu
         bsr.w   InstallLogoCopper
         bra.s   .showStatus
 .noMenu:
@@ -109,7 +91,7 @@ ReadChoice:
         cmpi.b  #'R',d1
         bne.s   .digit
         tst.w   d6
-        beq.w   InvalidChoice
+        beq.w   ShowReadme
         moveq   #1,d7
         bra.s   .next
 .digit:
@@ -174,18 +156,75 @@ ReadChoice:
         move.l  d0,DemoResult
         move.l  DemoSeg,d1
         jsr     DOSUnLoadSeg(a6)
-        bsr.s   RestoreDir
+        bsr.w   RestoreDir
         tst.l   DemoResult
         beq.s   .reopen
         move.l  #2,MenuStatus
         bra.s   .reopen
 .restoreFailed:
-        bsr.s   RestoreDir
+        bsr.w   RestoreDir
         move.l  #1,MenuStatus
 .reopen:
         bsr.w   OpenConsole
         beq.w   CloseDosFailure
         bra.w   DrawMenu
+
+ShowReadme:
+        ; The same console is reused, without the menu's logo palette.
+        bsr.w   RemoveLogoCopper
+        lea     ClearText(pc),a0
+        moveq   #1,d3
+        bsr.w   Print
+        lea     ReadmeFile(pc),a0
+        bsr.w   DisplayTextFile
+        tst.l   d0
+        bpl.s   .wait
+        lea     MissingReadme(pc),a0
+        moveq   #MissingReadmeEnd-MissingReadme,d3
+        bsr.w   Print
+.wait:
+        lea     ReadmePrompt(pc),a0
+        moveq   #ReadmePromptEnd-ReadmePrompt,d3
+        bsr.w   Print
+        move.l  Console,d1
+        lea     InputBuffer,a0
+        move.l  a0,d2
+        moveq   #32,d3
+        jsr     DOSRead(a6)
+        tst.l   d0
+        ble.w   Quit
+        bra.w   DrawMenu
+
+; Stream an external console-text file to the current window.
+; Return 0 on success or -1 on open/read failure.
+DisplayTextFile:
+        move.l  a0,d1
+        move.l  #1005,d2
+        jsr     DOSOpen(a6)
+        tst.l   d0
+        beq.s   .missing
+        move.l  d0,d7
+.read:
+        move.l  d7,d1
+        lea     MenuBuffer,a0
+        move.l  a0,d2
+        move.l  #512,d3
+        jsr     DOSRead(a6)
+        tst.l   d0
+        ble.s   .close
+        move.l  d0,d3
+        lea     MenuBuffer,a0
+        bsr.w   Print
+        bra.s   .read
+.close:
+        move.l  d0,d6
+        move.l  d7,d1
+        jsr     DOSClose(a6)
+        move.l  d6,d0
+        rts
+.missing:
+        moveq   #-1,d0
+        rts
 
 RestoreDir:
         move.l  PreviousDir,d1
@@ -257,6 +296,11 @@ DosName: dc.b "dos.library",0
 ConsoleName: dc.b "CON:0/0/640/256/Fenzie-Demodisk-2026",0
 DemoName: dc.b "Demo",0
 MenuFile: dc.b "Fenzie-Demodisk-2026:Menu.txt",0
+ReadmeFile: dc.b "Fenzie-Demodisk-2026:Readme.txt",0
+ReadmePrompt: dc.b 10,27,"[33m   Press RETURN to return to the menu.",27,"[31m"
+ReadmePromptEnd:
+MissingReadme: dc.b "Readme.txt missing.",10
+MissingReadmeEnd:
 ClearText: dc.b 12
 MissingMenu: dc.b "Menu.txt missing. Enter demo number, D for Directors or Q: "
 MissingMenuEnd:

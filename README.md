@@ -210,7 +210,8 @@ The score measures drawing iterations rather than calibrated milliseconds.
 **Special restoration:** an outer PowerPacker-style loader and two further
 graphics streams had to be recovered. The original scoring coordinates
 were preserved by opening Topaz 8 explicitly so three-digit scores fit
-inside the boxes. Right-click now provides a convenient DOS exit.
+inside the boxes. Right-click exits directly to DOS at any stage of the test,
+including the results screen; left-click there returns to the title.
 **Director's Cut:** count PAL field wraps and the raster position at the
 click for a nominal millisecond reading, while the 50 Hz bar growth matches
 the measured original duration of about 400 ms. Timeouts are marked

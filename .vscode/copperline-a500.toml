@@ -12,6 +12,8 @@ slow = "512K"
 unit0 = "build/Fenzie-Demodisk-2026.hdf"
 
 [floppy]
+# All collection data is on the HDF; an empty DF0 only causes polling clicks.
+drives = 0
 speed = 0
 
 [display]

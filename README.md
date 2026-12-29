@@ -312,7 +312,9 @@ task rebuilds the entire collection, then boots the HDF. Choose
 **CL HDF Existing** to skip the build and boot the existing image.
 
 The initial supported configuration is a PAL A500, Kickstart 1.3 and
-512 KiB Chip + 512 KiB slow RAM. The Copperline profile uses Full overscan
+512 KiB Chip + 512 KiB slow RAM. The profile disconnects the unused floppy
+drive to avoid empty-drive polling clicks, while preserving Paula audio.
+The Copperline profile uses Full overscan
 so Megademo Director’s Cut can display its 352-pixel Part 2 lettering.
 All 20 variants have been launched individually from the collection image
 using this configuration during development. The menu closes its console while a
